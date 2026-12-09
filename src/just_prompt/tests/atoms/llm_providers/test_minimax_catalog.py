@@ -15,7 +15,7 @@ from just_prompt.molecules.prompt import prompt
 @pytest.fixture
 def sdk_transport(monkeypatch):
     requests = []
-    models = ["MiniMax-M2.7", "MiniMax-M3", "custom-model", "MiniMax-M3.1-Flash"]
+    models = ["MiniMax-M4", "MiniMax-M2.7", "MiniMax-M3", "custom-model", "MiniMax-M3.1-Flash"]
 
     http_client_annotation = inspect.signature(
         minimax.anthropic.Anthropic
@@ -74,9 +74,11 @@ def test_catalog_filters_and_orders_sdk_response(monkeypatch, sdk_transport, pro
     requests, models = sdk_transport
     monkeypatch.setenv("MINIMAX_PROTOCOL", protocol)
     monkeypatch.setenv("MINIMAX_REGION", region)
-    assert list_models(prefix) == ["MiniMax-M3.1-Flash", "MiniMax-M3"]
+    assert list_models(prefix) == ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]
     assert requests[0].url.host == host
     models.remove("MiniMax-M3.1-Flash")
+    assert list_models(prefix) == ["MiniMax-M4", "MiniMax-M3"]
+    models.remove("MiniMax-M4")
     assert list_models(prefix) == ["MiniMax-M3"]
 
 
@@ -87,7 +89,7 @@ def test_catalog_filters_and_orders_sdk_response(monkeypatch, sdk_transport, pro
     ("global_en", "api.minimax.io"), ("cn_zh", "api.minimaxi.com"),
 ])
 @pytest.mark.parametrize("prefix", ["minimax", "m"])
-@pytest.mark.parametrize("model", ["MiniMax-M3.1-Flash", "MiniMax-M3", "MiniMax-M2.7", "custom-model"])
+@pytest.mark.parametrize("model", ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3", "MiniMax-M2.7", "custom-model"])
 @pytest.mark.parametrize("saved_default", [False, True])
 def test_public_prompt_preserves_model_at_http_boundary(
     monkeypatch, sdk_transport, protocol, path, region, host, prefix, model, saved_default
@@ -109,7 +111,7 @@ def test_public_prompt_preserves_model_at_http_boundary(
 
 
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])
-@pytest.mark.parametrize("model", ["MiniMax-M3.1-Flash", "MiniMax-M3"])
+@pytest.mark.parametrize("model", ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"])
 def test_structured_content_is_preserved(monkeypatch, sdk_transport, protocol, model):
     requests, _ = sdk_transport
     monkeypatch.setenv("MINIMAX_PROTOCOL", protocol)

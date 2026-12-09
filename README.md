@@ -66,6 +66,7 @@ The following MCP tools are available in the server:
   - `ollama:llama3.1`
 - `m` or `minimax`: MiniMax
   - `m:MiniMax-M3.1-Flash`
+  - `minimax:MiniMax-M4`
   - `minimax:MiniMax-M3`
 
 ## Features
@@ -119,7 +120,7 @@ The default global endpoints are `https://api.minimax.io/v1` and
 For a compatible gateway, override `MINIMAX_OPENAI_BASE_URL` and
 `MINIMAX_ANTHROPIC_BASE_URL`. The Anthropic base URL must end with `/anthropic`.
 
-The MiniMax catalog lists `MiniMax-M3.1-Flash` first, followed by `MiniMax-M3`,
+The MiniMax catalog lists `MiniMax-M3.1-Flash` first, followed by `MiniMax-M4` and `MiniMax-M3`,
 filtered to models advertised by the endpoint when available. The offline fallback
 is limited to direct regional endpoints; custom gateways must advertise their models.
 To choose Flash as your default, start the server with

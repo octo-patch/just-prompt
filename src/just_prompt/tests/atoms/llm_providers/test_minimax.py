@@ -116,7 +116,7 @@ def test_anthropic_request_capture(monkeypatch, capture_server):
 def test_list_models_fallback_contains_target_models(monkeypatch, protocol):
     monkeypatch.setenv("MINIMAX_PROTOCOL", protocol)
     monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
-    assert minimax.list_models() == ["MiniMax-M3.1-Flash", "MiniMax-M3"]
+    assert minimax.list_models() == ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]
 
 
 @pytest.mark.parametrize("protocol", ["openai", "anthropic"])

@@ -22,7 +22,7 @@ _ENDPOINTS: Dict[str, Dict[str, str]] = {
         "anthropic_base_url": "https://api.minimaxi.com/anthropic",
     },
 }
-_FALLBACK_MODELS = ["MiniMax-M3.1-Flash", "MiniMax-M3"]
+_FALLBACK_MODELS = ["MiniMax-M3.1-Flash", "MiniMax-M4", "MiniMax-M3"]
 
 
 def _endpoint_config() -> Dict[str, str]:
