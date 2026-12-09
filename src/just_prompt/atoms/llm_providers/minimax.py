@@ -26,7 +26,7 @@ _ENDPOINTS: dict[str, dict[str, str]] = {
 }
 _FALLBACK_MODELS = ["MiniMax-M3", "MiniMax-M2.7"]
 _THINKING_MODES = {"adaptive", "disabled"}
-_MULTIMODAL_MODEL = "MiniMax-M3"
+_MULTIMODAL_MODELS = {"MiniMax-M3", "MiniMax-M4"}
 
 
 def _endpoint_config() -> dict[str, str]:
@@ -87,19 +87,21 @@ def parse_thinking_suffix(model: str) -> tuple[str, str]:
     thinking_mode = suffix.lower()
     if thinking_mode not in _THINKING_MODES:
         return model, ""
-    if base_model != _MULTIMODAL_MODEL:
-        raise ValueError("Selectable thinking is only supported by MiniMax-M3")
+    if base_model == "MiniMax-M4" and thinking_mode == "disabled":
+        raise ValueError("MiniMax-M4 requires adaptive thinking")
+    if base_model not in _MULTIMODAL_MODELS:
+        raise ValueError("Selectable thinking requires MiniMax-M3 or MiniMax-M4")
     return base_model, thinking_mode
 
 
 def _validate_multimodal_content(
     content: PromptContent, model: str
 ) -> PromptContent:
-    """Validate MiniMax-M3 OpenAI-compatible content parts."""
+    """Validate MiniMax OpenAI-compatible content parts."""
     if isinstance(content, str):
         return content
-    if model != _MULTIMODAL_MODEL:
-        raise ValueError("Structured image and video input requires MiniMax-M3")
+    if model not in _MULTIMODAL_MODELS:
+        raise ValueError("Structured image and video input requires MiniMax-M3 or MiniMax-M4")
     if not isinstance(content, list) or not content:
         raise ValueError("Prompt content must be text or a non-empty content list")
 

@@ -65,14 +65,15 @@ The following MCP tools are available in the server:
   - `l:llama3.1`
   - `ollama:llama3.1`
 - `m` or `minimax`: MiniMax
+  - `m:MiniMax-M4:adaptive`
   - `m:MiniMax-M3:adaptive`
   - `minimax:MiniMax-M3:disabled`
   - `minimax:MiniMax-M2.7`
 
 MiniMax supports `global_en` and `cn_zh` regional endpoints through either its
-OpenAI-compatible or Anthropic-compatible protocol. MiniMax-M3 accepts OpenAI
+OpenAI-compatible or Anthropic-compatible protocol. MiniMax-M3 and MiniMax-M4 accept OpenAI
 content parts with `text`, `image_url`, and `video_url` types. Append
-`:adaptive` or `:disabled` to MiniMax-M3 to select its thinking mode.
+`:adaptive` or `:disabled` to MiniMax-M3 to select its thinking mode. MiniMax-M4 supports adaptive thinking only.
 
 ## Features
 

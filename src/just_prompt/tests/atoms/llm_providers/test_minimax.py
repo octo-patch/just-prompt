@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from just_prompt.atoms.llm_providers import minimax
+from just_prompt.atoms.shared.model_router import ModelRouter
 
 
 def _openai_response(text="MiniMax response"):
@@ -46,7 +47,8 @@ def test_thinking_mode_is_sent_in_extra_body(monkeypatch, thinking_mode):
     )
 
 
-def test_image_and_video_content_parts_are_forwarded(monkeypatch):
+@pytest.mark.parametrize("model", ["MiniMax-M3", "MiniMax-M4"])
+def test_image_and_video_content_parts_are_forwarded(monkeypatch, model):
     client = MagicMock()
     client.chat.completions.create.return_value = _openai_response("A short scene")
     monkeypatch.setattr(minimax, "_openai_client", lambda: client)
@@ -70,9 +72,9 @@ def test_image_and_video_content_parts_are_forwarded(monkeypatch):
         },
     ]
 
-    assert minimax.prompt(content, "MiniMax-M3") == "A short scene"
+    assert ModelRouter.route_prompt(f"m:{model}", content) == "A short scene"
     client.chat.completions.create.assert_called_once_with(
-        model="MiniMax-M3",
+        model=model,
         messages=[{"role": "user", "content": content}],
     )
 
@@ -90,7 +92,8 @@ def test_multimodal_input_rejects_text_only_model(monkeypatch):
         minimax.prompt(content, "MiniMax-M2.7")
 
 
-def test_anthropic_request_translates_content_and_thinking(monkeypatch):
+@pytest.mark.parametrize("model", ["MiniMax-M3", "MiniMax-M4"])
+def test_anthropic_request_translates_content_and_thinking(monkeypatch, model):
     client = MagicMock()
     client.messages.create.return_value = SimpleNamespace(
         content=[SimpleNamespace(type="text", text="A short scene")]
@@ -109,9 +112,9 @@ def test_anthropic_request_translates_content_and_thinking(monkeypatch):
         },
     ]
 
-    assert minimax.prompt(content, "MiniMax-M3:adaptive") == "A short scene"
+    assert ModelRouter.route_prompt(f"minimax:{model}:adaptive", content) == "A short scene"
     client.messages.create.assert_called_once_with(
-        model="MiniMax-M3",
+        model=model,
         max_tokens=4096,
         messages=[
             {
@@ -139,3 +142,8 @@ def test_anthropic_request_translates_content_and_thinking(monkeypatch):
 def test_list_models_fallback_contains_target_models(monkeypatch):
     monkeypatch.delenv("MINIMAX_API_KEY", raising=False)
     assert minimax.list_models() == ["MiniMax-M3", "MiniMax-M2.7"]
+
+
+def test_m4_rejects_disabled_thinking():
+    with pytest.raises(ValueError, match="MiniMax-M4 requires adaptive thinking"):
+        ModelRouter.route_prompt("m:MiniMax-M4:disabled", "hello")

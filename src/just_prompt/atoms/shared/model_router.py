@@ -28,6 +28,9 @@ class ModelRouter:
         Returns:
             Validated and potentially corrected model name
         """
+        if provider_name == "minimax" and model_name.split(":", 1)[0] == "MiniMax-M4":
+            return model_name
+
         # Early return for our thinking token models to bypass validation
         thinking_models = [
             "claude-3-7-sonnet-20250219",
@@ -159,6 +162,9 @@ class ModelRouter:
             Corrected model name
         """
         if provider == "minimax" and model in {
+            "MiniMax-M4",
+            "MiniMax-M4:adaptive",
+            "MiniMax-M4:disabled",
             "MiniMax-M3:adaptive",
             "MiniMax-M3:disabled",
         }:
